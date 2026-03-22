@@ -1,5 +1,16 @@
 <script lang="ts">
-	let { onFileSelect }: { onFileSelect: (event: CustomEvent<{ file: File }>) => void } = $props();
+	import { Button } from '$lib/components/ui/button';
+	import { FileUp } from 'lucide-svelte';
+	
+	let { 
+		onFileSelect,
+		variant = 'default',
+		size = 'default'
+	}: { 
+		onFileSelect: (event: CustomEvent<{ file: File }>) => void;
+		variant?: 'default' | 'outline' | 'secondary' | 'ghost';
+		size?: 'default' | 'sm' | 'lg' | 'icon';
+	} = $props();
 
 	let fileInput: HTMLInputElement;
 
@@ -31,12 +42,7 @@
 	onchange={handleFileChange}
 	class="hidden"
 />
-<button
-	onclick={handleClick}
-	class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
->
-	<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-		<path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M12 4v16m8-8H4" />
-	</svg>
+<Button onclick={handleClick} {variant} {size}>
+	<FileUp class="h-4 w-4" />
 	Open PDF
-</button>
+</Button>

@@ -67,11 +67,16 @@ test('PDF zoom controls work', async ({ page }) => {
 	// Initial zoom should be 150%
 	await expect(page.getByText('150%')).toBeVisible();
 	
-	// Click zoom in
-	await page.getByRole('button', { name: '+' }).click();
-	await expect(page.getByText('175%')).toBeVisible();
+	// Get all buttons in the toolbar (in order): Previous, Next, ZoomOut, ZoomIn
+	const allButtons = page.locator('div.border-b button');
+	const zoomOutButton = allButtons.nth(2);
+	const zoomInButton = allButtons.nth(3);
 	
-	// Click zoom out
-	await page.getByRole('button', { name: '-' }).click();
+	// Click zoom out button
+	await zoomOutButton.click();
+	await expect(page.getByText('125%')).toBeVisible();
+	
+	// Click zoom in button
+	await zoomInButton.click();
 	await expect(page.getByText('150%')).toBeVisible();
 });

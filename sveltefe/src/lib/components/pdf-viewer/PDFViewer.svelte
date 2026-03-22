@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import * as pdfjs from 'pdfjs-dist';
+	import { Button } from '$lib/components/ui/button';
+	import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, FileText } from 'lucide-svelte';
 	import PDFUploader from './PDFUploader.svelte';
 	import PDFPage from './PDFPage.svelte';
 
@@ -59,17 +61,17 @@
 	}
 </script>
 
-<div class="flex flex-col h-screen bg-gray-50">
+<div class="flex flex-col h-screen bg-background">
 	<!-- Header -->
-	<header class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+	<header class="bg-background border-b border-border px-4 py-3 flex items-center justify-between">
 		<div class="flex items-center gap-4">
-			<h1 class="text-lg font-semibold text-gray-900">PDF Viewer</h1>
+			<h1 class="text-lg font-semibold text-foreground">PDF Viewer</h1>
 			{#if fileName}
-				<span class="text-sm text-gray-500 truncate max-w-xs">{fileName}</span>
+				<span class="text-sm text-muted-foreground truncate max-w-xs">{fileName}</span>
 			{/if}
 		</div>
 		{#if pdfDocument}
-			<PDFUploader onFileSelect={handleFileSelect} />
+			<PDFUploader onFileSelect={handleFileSelect} variant="outline" size="sm" />
 		{/if}
 	</header>
 
@@ -77,63 +79,67 @@
 	<main class="flex-1 flex flex-col overflow-hidden">
 		{#if isLoading}
 			<div class="flex-1 flex items-center justify-center">
-				<div class="text-gray-500">Loading PDF...</div>
+				<div class="text-muted-foreground">Loading PDF...</div>
 			</div>
 		{:else if pdfDocument}
 			<!-- Toolbar -->
-			<div class="bg-white border-b border-gray-200 px-4 py-2 flex items-center justify-center gap-4">
-				<button
+			<div class="bg-background border-b border-border px-4 py-2 flex items-center justify-center gap-2">
+				<Button
 					onclick={goToPreviousPage}
 					disabled={currentPage <= 1}
-					class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed rounded"
+					variant="secondary"
+					size="sm"
 				>
+					<ChevronLeft class="h-4 w-4" />
 					Previous
-				</button>
-				<span class="text-sm text-gray-700">
+				</Button>
+				<span class="text-sm text-foreground min-w-[100px] text-center">
 					Page {currentPage} of {totalPages}
 				</span>
-				<button
+				<Button
 					onclick={goToNextPage}
 					disabled={currentPage >= totalPages}
-					class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed rounded"
+					variant="secondary"
+					size="sm"
 				>
 					Next
-				</button>
-				<div class="w-px h-6 bg-gray-300 mx-2"></div>
-				<button
+					<ChevronRight class="h-4 w-4" />
+				</Button>
+				<div class="w-px h-6 bg-border mx-2"></div>
+				<Button
 					onclick={zoomOut}
 					disabled={scale <= 0.5}
-					class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed rounded"
+					variant="ghost"
+					size="icon"
 				>
-					-
-				</button>
-				<span class="text-sm text-gray-700 min-w-[60px] text-center">
+					<ZoomOut class="h-4 w-4" />
+				</Button>
+				<span class="text-sm text-foreground min-w-[50px] text-center">
 					{Math.round(scale * 100)}%
 				</span>
-				<button
+				<Button
 					onclick={zoomIn}
 					disabled={scale >= 3}
-					class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed rounded"
+					variant="ghost"
+					size="icon"
 				>
-					+
-				</button>
+					<ZoomIn class="h-4 w-4" />
+				</Button>
 			</div>
 
 			<!-- PDF Viewport -->
-			<div class="flex-1 overflow-auto bg-gray-100 p-4">
+			<div class="flex-1 overflow-auto bg-muted p-4">
 				<div class="flex justify-center">
 					<PDFPage {pdfDocument} pageNumber={currentPage} {scale} />
 				</div>
 			</div>
 		{:else}
 			<div class="flex-1 flex flex-col items-center justify-center">
-				<div class="text-gray-400 mb-4">
-					<svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-					</svg>
+				<div class="text-muted-foreground mb-4">
+					<FileText class="h-16 w-16 mx-auto mb-4 opacity-50" />
 					<p class="text-lg">No PDF loaded</p>
 				</div>
-				<PDFUploader onFileSelect={handleFileSelect} />
+				<PDFUploader onFileSelect={handleFileSelect} variant="default" size="default" />
 			</div>
 		{/if}
 	</main>
