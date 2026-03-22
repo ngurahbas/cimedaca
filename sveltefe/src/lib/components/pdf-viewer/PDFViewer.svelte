@@ -68,7 +68,9 @@
 				<span class="text-sm text-gray-500 truncate max-w-xs">{fileName}</span>
 			{/if}
 		</div>
-		<PDFUploader onFileSelect={handleFileSelect} />
+		{#if pdfDocument}
+			<PDFUploader onFileSelect={handleFileSelect} />
+		{/if}
 	</header>
 
 	<!-- Main Content -->
