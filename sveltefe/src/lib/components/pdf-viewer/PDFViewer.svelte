@@ -2,7 +2,8 @@
 	import { onMount } from 'svelte';
 	import * as pdfjs from 'pdfjs-dist';
 	import { Button } from '$lib/components/ui/button';
-	import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, FileText, Upload, Menu } from 'lucide-svelte';
+	import { Card } from '$lib/components/ui/card';
+	import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, FileUp, Upload, Menu } from 'lucide-svelte';
 	import PDFUploader from './PDFUploader.svelte';
 	import PDFPage from './PDFPage.svelte';
 	import PDFSidebar from './PDFSidebar.svelte';
@@ -18,6 +19,8 @@
 	let sidebarOpen = $state(true);
 	let isMobile = $state(false);
 	let isDragging = $state(false);
+	let fileInput = $state<HTMLInputElement | null>(null);
+	let dropZoneActive = $state(false);
 
 	onMount(() => {
 		// Worker is configured via import
@@ -85,6 +88,26 @@
 
 	function zoomOut() {
 		scale = Math.max(scale - 0.25, 0.5);
+	}
+
+	function handleDropZoneClick() {
+		fileInput?.click();
+	}
+
+	function handleDropZoneFileSelect(event: Event) {
+		const target = event.target as HTMLInputElement;
+		const file = target.files?.[0];
+		
+		if (file && file.type === 'application/pdf') {
+			handleFileSelect(new CustomEvent('fileSelect', { detail: { file } }));
+		} else if (file) {
+			alert('Please select a PDF file.');
+		}
+		
+		// Reset input so the same file can be selected again
+		if (fileInput) {
+			fileInput.value = '';
+		}
 	}
 
 	// Drag and drop handlers for the entire viewer
@@ -231,13 +254,43 @@
 					</div>
 				</div>
 			{:else}
-				<div class="flex-1 flex flex-col items-center justify-center">
-					<div class="text-muted-foreground mb-4">
-						<FileText class="h-16 w-16 mx-auto mb-4 opacity-50" />
-						<p class="text-lg">No PDF loaded</p>
-						<p class="text-sm text-muted-foreground mt-2">Drag and drop a PDF file or click Open PDF</p>
+				<!-- svelte-ignore a11y_no_static_element_interactions -->
+				<div class="flex-1 flex items-center justify-center p-8">
+					<input
+						bind:this={fileInput}
+						type="file"
+						accept=".pdf,application/pdf"
+						onchange={handleDropZoneFileSelect}
+						class="hidden"
+						data-testid="file-input"
+					/>
+					<div
+						role="button"
+						tabindex="0"
+						class="w-full max-w-md cursor-pointer"
+						onclick={handleDropZoneClick}
+						onkeydown={(e) => e.key === 'Enter' && handleDropZoneClick()}
+						ondragenter={() => dropZoneActive = true}
+						ondragleave={() => dropZoneActive = false}
+						ondrop={() => dropZoneActive = false}
+						data-testid="drop-zone"
+					>
+						<Card 
+							class="border-2 border-dashed transition-all duration-200 {dropZoneActive ? 'border-primary bg-primary/5 scale-[1.02]' : 'border-border hover:border-primary/50 hover:bg-muted/50'}"
+						>
+							<div class="flex flex-col items-center justify-center p-12 text-center">
+								<div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 transition-transform duration-200 {dropZoneActive ? 'scale-110' : ''}">
+									<FileUp class="h-8 w-8 text-primary" />
+								</div>
+								<h3 class="text-lg font-semibold text-foreground mb-2">
+									Drop PDF here
+								</h3>
+								<p class="text-sm text-muted-foreground">
+									or click to browse
+								</p>
+							</div>
+						</Card>
 					</div>
-					<PDFUploader onFileSelect={handleFileSelect} variant="default" size="default" />
 				</div>
 			{/if}
 		</div>
