@@ -16,11 +16,12 @@
 	let canvas: HTMLCanvasElement;
 	let textLayerDiv: HTMLDivElement;
 	let pageDiv: HTMLDivElement;
+	let viewerDiv: HTMLDivElement;
 	let currentRenderTask: { promise: Promise<void>; cancel: () => void } | null = null;
 	let currentTextLayer: TextLayer | null = null;
 
 	async function renderPage() {
-		if (!canvas || !pdfDocument || !textLayerDiv || !pageDiv) return;
+		if (!canvas || !pdfDocument || !textLayerDiv || !pageDiv || !viewerDiv) return;
 
 		// Cancel any ongoing render task
 		if (currentRenderTask) {
@@ -41,6 +42,9 @@
 		try {
 			const page: PDFPageProxy = await pdfDocument.getPage(pageNumber);
 			const viewport = page.getViewport({ scale });
+
+			// Update scale factor for text layer sizing
+			viewerDiv.style.setProperty('--scale-factor', String(scale));
 
 			canvas.width = viewport.width;
 			canvas.height = viewport.height;
@@ -100,7 +104,7 @@
 	});
 </script>
 
-<div class="pdfViewer">
+<div class="pdfViewer" bind:this={viewerDiv}>
 	<div class="page" bind:this={pageDiv}>
 		<div class="canvasWrapper">
 			<canvas bind:this={canvas}></canvas>
