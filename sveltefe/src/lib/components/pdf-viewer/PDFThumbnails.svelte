@@ -55,7 +55,8 @@
 			if (ctx) {
 				await page.render({
 					canvasContext: ctx,
-					viewport: viewport
+					canvas,
+					viewport
 				}).promise;
 				
 				thumbnails[index].url = canvas.toDataURL();

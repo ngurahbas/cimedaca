@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+	import { TextLayer } from 'pdfjs-dist';
 
 	let {
 		pdfDocument,
@@ -13,10 +14,13 @@
 	} = $props();
 
 	let canvas: HTMLCanvasElement;
+	let textLayerDiv: HTMLDivElement;
+	let pageDiv: HTMLDivElement;
 	let currentRenderTask: { promise: Promise<void>; cancel: () => void } | null = null;
+	let currentTextLayer: TextLayer | null = null;
 
 	async function renderPage() {
-		if (!canvas || !pdfDocument) return;
+		if (!canvas || !pdfDocument || !textLayerDiv || !pageDiv) return;
 
 		// Cancel any ongoing render task
 		if (currentRenderTask) {
@@ -26,6 +30,12 @@
 			} catch (e) {
 				// Ignore cancellation errors
 			}
+		}
+
+		// Cancel any ongoing text layer
+		if (currentTextLayer) {
+			currentTextLayer.cancel();
+			currentTextLayer = null;
 		}
 
 		try {
@@ -41,17 +51,32 @@
 			// Clear canvas
 			ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-			const renderContext = {
+			currentRenderTask = page.render({
 				canvasContext: ctx,
-				viewport: viewport
-			};
-
-			currentRenderTask = page.render(renderContext);
+				canvas,
+				viewport
+			});
 			await currentRenderTask.promise;
 			currentRenderTask = null;
+
+			// Set page container dimensions to match viewport
+			pageDiv.style.width = `${viewport.width}px`;
+			pageDiv.style.height = `${viewport.height}px`;
+
+			// Clear previous text layer content
+			textLayerDiv.innerHTML = '';
+
+			// Render text layer for text selection
+			const textContentSource = await page.getTextContent();
+			currentTextLayer = new TextLayer({
+				textContentSource,
+				container: textLayerDiv,
+				viewport
+			});
+			await currentTextLayer.render();
 		} catch (error) {
 			// Ignore cancellation errors
-			if (error instanceof Error && error.message?.includes('cancelled')) {
+			if (error instanceof Error && (error.message?.includes('cancelled') || error.name === 'AbortException')) {
 				return;
 			}
 			console.error('Error rendering page:', error);
@@ -69,11 +94,17 @@
 		if (currentRenderTask) {
 			currentRenderTask.cancel();
 		}
+		if (currentTextLayer) {
+			currentTextLayer.cancel();
+		}
 	});
 </script>
 
-<canvas
-	bind:this={canvas}
-	class="shadow-lg bg-white"
-	style="max-width: 100%; height: auto;"
-></canvas>
+<div class="pdfViewer">
+	<div class="page" bind:this={pageDiv}>
+		<div class="canvasWrapper">
+			<canvas bind:this={canvas}></canvas>
+		</div>
+		<div bind:this={textLayerDiv} class="textLayer"></div>
+	</div>
+</div>
